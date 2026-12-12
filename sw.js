@@ -1,22 +1,15 @@
-const CACHE = 'star-tale-v1';
-const ASSETS = [
-  './', './index.html', './star_tale_web.tar.gz',
-  './manifest.webmanifest', './icon-192.png', './icon-512.png', './favicon.png'
-];
-self.addEventListener('install', function (event) {
-  event.waitUntil(caches.open(CACHE).then(function (cache) {
-    return cache.addAll(ASSETS);
-  }).then(function () { return self.skipWaiting(); }));
+const CACHE = 'star-tale-v2';
+const ASSETS = ['./', './index.html', './star_tale_web.tar.gz',
+  './manifest.webmanifest', './icon-192.png', './icon-512.png', './favicon.png'];
+self.addEventListener('install', function (e) {
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); })
+    .then(function () { return self.skipWaiting(); }));
 });
-self.addEventListener('activate', function (event) {
-  event.waitUntil(self.clients.claim());
-});
-self.addEventListener('fetch', function (event) {
-  const url = new URL(event.request.url);
-  if (url.origin !== location.origin) return;
-  event.respondWith(caches.match(event.request).then(function (hit) {
-    return hit || fetch(event.request).catch(function () {
-      return caches.match('./index.html');
-    });
+self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
+self.addEventListener('fetch', function (e) {
+  const u = new URL(e.request.url);
+  if (u.origin !== location.origin) return;
+  e.respondWith(caches.match(e.request).then(function (hit) {
+    return hit || fetch(e.request).catch(function () { return caches.match('./index.html'); });
   }));
 });
